@@ -1,0 +1,2398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manajemen Kost — Kelola Penghuni &amp; Tagihan Bulanan</title>
+
+  <!-- Google Fonts: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       VARIABEL TEMA BIRU PASTEL & RESET DASAR
+       ========================================================================== */
+    :root {
+      --pastel-blue-dark: #A8D0F0;
+      --pastel-blue-mid: #CFE6FA;
+      --pastel-blue-light: #E8F3FD;
+      --btn-primary: #6FA8DC;
+      --btn-primary-hover: #5793CC;
+      --bg-page: #F4F9FE;
+      --bg-card: #FFFFFF;
+      --text-main: #2C3E50;
+      --text-muted: #64798D;
+      --border-soft: #DCEAF7;
+
+      --status-paid-bg: #CDEFD9;
+      --status-paid-text: #2E7D4F;
+      --status-unpaid-bg: #FADADD;
+      --status-unpaid-text: #B04A4A;
+
+      --radius-card: 16px;
+      --radius-control: 11px;
+      --shadow-soft: 0 8px 24px rgba(44, 62, 80, 0.06);
+      --shadow-hover: 0 12px 28px rgba(111, 168, 220, 0.16);
+      --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* ==========================================================================
+       HEADER GRADASI BIRU PASTEL
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, var(--pastel-blue-dark) 0%, var(--pastel-blue-mid) 55%, var(--pastel-blue-light) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+      padding: 28px 20px 36px;
+      box-shadow: 0 4px 18px rgba(168, 208, 240, 0.25);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.88);
+      display: grid;
+      place-items: center;
+      color: var(--btn-primary);
+      box-shadow: 0 6px 16px rgba(44, 62, 80, 0.08);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-size: 0.88rem;
+      color: #465F76;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       TOMBOL & KONTROL UMUM
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: var(--radius-control);
+      padding: 10px 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background-color: var(--btn-primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(111, 168, 220, 0.35);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--btn-primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(87, 147, 204, 0.4);
+    }
+
+    .btn-soft {
+      background-color: rgba(255, 255, 255, 0.9);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 2px 8px rgba(44, 62, 80, 0.04);
+    }
+
+    .btn-soft:hover {
+      background-color: var(--pastel-blue-light);
+      border-color: var(--pastel-blue-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline-danger {
+      background-color: #FFF6F7;
+      color: var(--status-unpaid-text);
+      border: 1px solid #F5C6CB;
+    }
+
+    .btn-outline-danger:hover {
+      background-color: var(--status-unpaid-bg);
+      transform: translateY(-1px);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      border-radius: 9px;
+      gap: 5px;
+    }
+
+    .btn-sm svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .btn-icon {
+      padding: 7px 10px;
+    }
+
+    /* ==========================================================================
+       MAIN WRAPPER & BANNER DATA CONTOH
+       ========================================================================== */
+    .main-content {
+      margin-top: -18px;
+      padding-bottom: 48px;
+    }
+
+    .sample-banner {
+      background: #FFFFFF;
+      border: 1px solid var(--pastel-blue-mid);
+      border-left: 4px solid var(--btn-primary);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-soft);
+      animation: fadeSlideIn 0.3s ease;
+    }
+
+    .sample-banner-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    .sample-banner-badge {
+      background: var(--pastel-blue-light);
+      color: var(--btn-primary-hover);
+      font-weight: 600;
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       KARTU RINGKASAN (5 KARTU)
+       ========================================================================== */
+    .summary-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+
+    .section-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .period-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--pastel-blue-light);
+      border: 1px solid var(--pastel-blue-mid);
+      color: var(--text-main);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .summary-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(207, 230, 250, 0.7);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .summary-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .summary-title {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .summary-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .summary-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .icon-blue { background: var(--pastel-blue-light); color: #4A88C5; }
+    .icon-green { background: var(--status-paid-bg); color: var(--status-paid-text); }
+    .icon-pink { background: var(--status-unpaid-bg); color: var(--status-unpaid-text); }
+
+    .summary-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .summary-value.text-green { color: var(--status-paid-text); }
+    .summary-value.text-pink { color: var(--status-unpaid-text); }
+
+    /* ==========================================================================
+       NAVIGASI TAB & PANEL UTAMA
+       ========================================================================== */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tabs-group {
+      display: inline-flex;
+      background: #E5F0FB;
+      padding: 5px;
+      border-radius: 14px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      background: transparent;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: var(--text-main);
+      box-shadow: 0 3px 10px rgba(44, 62, 80, 0.08);
+    }
+
+    .tab-count {
+      background: var(--pastel-blue-light);
+      color: var(--btn-primary-hover);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .card-panel {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(207, 230, 250, 0.75);
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       TOOLBAR KONTROL (PERIODE, CARI, FILTER, AKSI)
+       ========================================================================== */
+    .panel-toolbar {
+      padding: 20px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: linear-gradient(180deg, #FAFCFF 0%, #FFFFFF 100%);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .period-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .input-control,
+    .select-control {
+      border: 1px solid var(--border-soft);
+      background: #FFFFFF;
+      border-radius: var(--radius-control);
+      padding: 9px 13px;
+      font-size: 0.875rem;
+      color: var(--text-main);
+      transition: var(--transition);
+      outline: none;
+    }
+
+    .input-control:focus,
+    .select-control:focus {
+      border-color: var(--btn-primary);
+      box-shadow: 0 0 0 3px rgba(168, 208, 240, 0.35);
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 250px;
+      max-width: 340px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 17px;
+      height: 17px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding-left: 38px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border-soft);
+      background: #FFFFFF;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .filter-pill:hover {
+      background: var(--pastel-blue-light);
+      color: var(--text-main);
+    }
+
+    .filter-pill.active {
+      background: var(--btn-primary);
+      border-color: var(--btn-primary);
+      color: #FFFFFF;
+    }
+
+    .utility-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       TABEL UTAMA & BADGE STATUS
+       ========================================================================== */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    .data-table thead th {
+      background: var(--pastel-blue-light);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      white-space: nowrap;
+    }
+
+    .data-table tbody tr {
+      border-bottom: 1px solid #EEF5FC;
+      transition: background-color 0.18s ease;
+    }
+
+    .data-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .data-table tbody tr:hover {
+      background-color: #F8FBFF;
+    }
+
+    .data-table td {
+      padding: 14px 16px;
+      vertical-align: middle;
+    }
+
+    .room-badge {
+      display: inline-block;
+      background: var(--pastel-blue-light);
+      color: #3B73AA;
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--pastel-blue-mid);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: var(--transition);
+    }
+
+    .status-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-badge.lunas {
+      background: var(--status-paid-bg);
+      color: var(--status-paid-text);
+    }
+
+    .status-badge.lunas:hover {
+      filter: brightness(0.96);
+    }
+
+    .status-badge.belum {
+      background: var(--status-unpaid-bg);
+      color: var(--status-unpaid-text);
+    }
+
+    .status-badge.belum:hover {
+      filter: brightness(0.96);
+    }
+
+    .amount-text {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .action-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--pastel-blue-light);
+      color: var(--btn-primary);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+    }
+
+    .empty-state h3 {
+      font-size: 1rem;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      font-size: 0.86rem;
+      max-width: 420px;
+      margin: 0 auto 16px;
+    }
+
+    /* ==========================================================================
+       MODAL POPUP & ANIMASI HALUS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 62, 80, 0.36);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeBackdrop 0.2s ease forwards;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 20px 50px rgba(44, 62, 80, 0.18);
+      border: 1px solid var(--pastel-blue-mid);
+      overflow: hidden;
+      animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, var(--pastel-blue-mid) 0%, var(--pastel-blue-light) 100%);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.75);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: var(--text-main);
+      transition: var(--transition);
+    }
+
+    .modal-close:hover {
+      background: #FFFFFF;
+      transform: rotate(90deg);
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .form-group .input-control,
+    .form-group .select-control {
+      width: 100%;
+    }
+
+    .form-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .form-error {
+      font-size: 0.76rem;
+      color: var(--status-unpaid-text);
+      margin-top: 4px;
+      display: none;
+      font-weight: 500;
+    }
+
+    .form-error.visible {
+      display: block;
+    }
+
+    .input-invalid {
+      border-color: #E58C94 !important;
+      background-color: #FFF9FA;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.83rem;
+      color: var(--text-main);
+      background: var(--bg-page);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--btn-primary);
+      cursor: pointer;
+    }
+
+    .bill-info-box {
+      background: var(--pastel-blue-light);
+      border: 1px solid var(--pastel-blue-mid);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+      display: grid;
+      gap: 4px;
+    }
+
+    .status-toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .status-option {
+      border: 1.5px solid var(--border-soft);
+      border-radius: 11px;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #FFFFFF;
+      transition: var(--transition);
+    }
+
+    .status-option.selected-belum {
+      background: var(--status-unpaid-bg);
+      border-color: #E3A7AE;
+      color: var(--status-unpaid-text);
+    }
+
+    .status-option.selected-lunas {
+      background: var(--status-paid-bg);
+      border-color: #9DD6B2;
+      color: var(--status-paid-text);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 14px 20px;
+      background: #FAFBFD;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    /* ==========================================================================
+       TOAST NOTIFIKASI
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast {
+      background: var(--text-main);
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(44, 62, 80, 0.22);
+      animation: fadeSlideIn 0.22s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.success {
+      background: #2E7D4F;
+    }
+
+    .toast.info {
+      background: #3B73AA;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeBackdrop {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ==========================================================================
+       RESPONSIF TABLET & HP (UBAH TABEL MENJADI KARTU DI HP)
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .app-header {
+        padding: 22px 14px 30px;
+      }
+
+      .brand-title {
+        font-size: 1.32rem;
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .summary-card:last-child {
+        grid-column: span 2;
+      }
+
+      .summary-value {
+        font-size: 1.15rem;
+      }
+
+      .header-actions {
+        width: 100%;
+      }
+
+      .header-actions .btn {
+        flex: 1;
+      }
+
+      .search-box {
+        max-width: 100%;
+        width: 100%;
+      }
+
+      /* Ubah tabel menjadi tampilan kartu di HP */
+      .data-table thead {
+        display: none;
+      }
+
+      .data-table,
+      .data-table tbody,
+      .data-table tr,
+      .data-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .data-table tbody {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        background: #F8FBFF;
+      }
+
+      .data-table tbody tr {
+        background: #FFFFFF;
+        border: 1px solid var(--border-soft);
+        border-radius: 14px;
+        padding: 14px;
+        box-shadow: 0 4px 12px rgba(44, 62, 80, 0.04);
+      }
+
+      .data-table td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 7px 0;
+        border-bottom: 1px dashed #EEF5FC;
+        text-align: right;
+      }
+
+      .data-table td:last-child {
+        border-bottom: none;
+        padding-top: 11px;
+        padding-bottom: 0;
+        justify-content: flex-end;
+      }
+
+      .data-table td::before {
+        content: attr(data-label);
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-align: left;
+        flex-shrink: 0;
+      }
+
+      .data-table td[data-label="Aksi"]::before {
+        display: none;
+      }
+
+      .action-group {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .empty-state-row td {
+        display: block !important;
+        text-align: center !important;
+        border: none !important;
+      }
+
+      .empty-state-row td::before {
+        display: none !important;
+      }
+    }
+
+    /* ==========================================================================
+       GAYA CETAK LAPORAN (@media print)
+       ========================================================================== */
+    .print-only-header {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF;
+        color: #000000;
+      }
+
+      .app-header,
+      .sample-banner,
+      .tabs-bar,
+      .panel-toolbar,
+      .col-actions,
+      .toast-container,
+      .modal-backdrop {
+        display: none !important;
+      }
+
+      .main-content {
+        margin-top: 0;
+        padding-bottom: 0;
+      }
+
+      .print-only-header {
+        display: block;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #2C3E50;
+      }
+
+      .print-only-header h1 {
+        font-size: 1.35rem;
+        margin-bottom: 2px;
+      }
+
+      .print-only-header p {
+        font-size: 0.85rem;
+        color: #444;
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .summary-card {
+        box-shadow: none;
+        border: 1px solid #CCC;
+        padding: 10px;
+      }
+
+      .card-panel {
+        box-shadow: none;
+        border: 1px solid #CCC;
+        border-radius: 0;
+      }
+
+      .data-table thead th {
+        background: #EEF5FC !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .status-badge {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER APLIKASI -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5"></path>
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+              <path d="M9.5 21V14h5v7"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Manajemen Kost</h1>
+            <p class="brand-subtitle">Kelola data penghuni, tagihan bulanan, dan status pembayaran</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn btn-primary" id="btnAddResidentHeader">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            Tambah Penghuni
+          </button>
+          <button type="button" class="btn btn-soft" id="btnGenerateBillsHeader">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+              <path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"></path>
+            </svg>
+            Buat Tagihan Bulan Ini
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- HEADER KHUSUS CETAK -->
+    <div class="print-only-header" id="printHeader">
+      <h1>Laporan Tagihan Kost</h1>
+      <p id="printPeriodSubtitle">Periode: -</p>
+    </div>
+
+    <!-- BANNER DATA CONTOH (MUNCUL JIKA MASIH ADA DATA CONTOH) -->
+    <div class="sample-banner hidden" id="sampleBanner">
+      <div class="sample-banner-text">
+        <span class="sample-banner-badge">Data Contoh</span>
+        <span>Aplikasi menampilkan 3 penghuni contoh agar tampilan awal tidak kosong.</span>
+      </div>
+      <button type="button" class="btn btn-outline-danger btn-sm" id="btnClearSamples">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+        </svg>
+        Hapus Semua Data Contoh
+      </button>
+    </div>
+
+    <!-- KARTU RINGKASAN -->
+    <div class="summary-header">
+      <span class="section-label">Ringkasan Bulanan</span>
+      <span class="period-pill" id="activePeriodBadge">Periode: Desember 2026</span>
+    </div>
+
+    <section class="summary-grid" aria-label="Ringkasan Kost">
+      <article class="summary-card">
+        <div class="summary-top">
+          <span class="summary-title">Total Kamar / Penghuni</span>
+          <div class="summary-icon icon-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="summary-value" id="statTotalResidents">0</div>
+      </article>
+
+      <article class="summary-card">
+        <div class="summary-top">
+          <span class="summary-title">Sudah Lunas</span>
+          <div class="summary-icon icon-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6L9 17l-5-5"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="summary-value text-green" id="statPaidCount">0</div>
+      </article>
+
+      <article class="summary-card">
+        <div class="summary-top">
+          <span class="summary-title">Belum Lunas</span>
+          <div class="summary-icon icon-pink">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 2"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="summary-value text-pink" id="statUnpaidCount">0</div>
+      </article>
+
+      <article class="summary-card">
+        <div class="summary-top">
+          <span class="summary-title">Uang Masuk Bulan Ini</span>
+          <div class="summary-icon icon-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+              <circle cx="12" cy="12" r="2.5"></circle>
+            </svg>
+          </div>
+        </div>
+        <div class="summary-value text-green" id="statTotalIncome">Rp 0</div>
+      </article>
+
+      <article class="summary-card">
+        <div class="summary-top">
+          <span class="summary-title">Tunggakan Bulan Ini</span>
+          <div class="summary-icon icon-pink">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 9v4M12 17h.01"></path>
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="summary-value text-pink" id="statTotalArrears">Rp 0</div>
+      </article>
+    </section>
+
+    <!-- NAVIGASI TAB UTAMA -->
+    <div class="tabs-bar">
+      <div class="tabs-group" role="tablist">
+        <button type="button" class="tab-btn active" id="tabBills" role="tab" aria-selected="true">
+          Tagihan Bulanan
+          <span class="tab-count" id="tabBillsCount">0</span>
+        </button>
+        <button type="button" class="tab-btn" id="tabResidents" role="tab" aria-selected="false">
+          Data Penghuni
+          <span class="tab-count" id="tabResidentsCount">0</span>
+        </button>
+      </div>
+
+      <div class="utility-actions">
+        <button type="button" class="btn btn-soft btn-sm" id="btnExportCsv">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Ekspor CSV
+        </button>
+        <button type="button" class="btn btn-soft btn-sm" id="btnPrintReport">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Cetak Laporan
+        </button>
+      </div>
+    </div>
+
+    <!-- PANEL 1: TABEL TAGIHAN BULANAN -->
+    <section class="card-panel" id="panelBills">
+      <div class="panel-toolbar">
+        <div class="toolbar-row">
+          <div class="period-controls">
+            <div class="control-group">
+              <label for="selectMonth" class="control-label">Bulan</label>
+              <select id="selectMonth" class="select-control"></select>
+            </div>
+            <div class="control-group">
+              <label for="selectYear" class="control-label">Tahun</label>
+              <select id="selectYear" class="select-control"></select>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnGenerateBillsToolbar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+              Buat Tagihan Bulan Ini
+            </button>
+          </div>
+
+          <div class="filter-pills" role="group" aria-label="Filter status pembayaran">
+            <button type="button" class="filter-pill active" data-filter="all">Semua</button>
+            <button type="button" class="filter-pill" data-filter="lunas">Lunas</button>
+            <button type="button" class="filter-pill" data-filter="belum">Belum Lunas</button>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchBills" class="input-control" placeholder="Cari nama penghuni atau no. kamar..." />
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama</th>
+              <th>No. Kamar</th>
+              <th>Periode (Bulan &amp; Tahun)</th>
+              <th>Nominal</th>
+              <th>Status</th>
+              <th>Tanggal Bayar</th>
+              <th class="col-actions">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="billsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PANEL 2: DATA PENGHUNI -->
+    <section class="card-panel hidden" id="panelResidents">
+      <div class="panel-toolbar">
+        <div class="toolbar-row">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchResidents" class="input-control" placeholder="Cari penghuni atau no. kamar..." />
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAddResidentPanel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            Tambah Penghuni
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama Penghuni</th>
+              <th>No. Kamar</th>
+              <th>Tarif Sewa / Bulan</th>
+              <th class="col-actions">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="residentsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==========================================================================
+       MODAL 1: TAMBAH / EDIT PENGHUNI
+       ========================================================================== -->
+  <div class="modal-backdrop" id="residentModal" role="dialog" aria-modal="true" aria-labelledby="residentModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="residentModalTitle">Tambah Penghuni</h2>
+        <button type="button" class="modal-close" data-close-modal="residentModal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="residentForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="residentId" />
+
+          <div class="form-group">
+            <label for="residentName">Nama Penghuni <span style="color:#B04A4A">*</span></label>
+            <input type="text" id="residentName" class="input-control" placeholder="Contoh: Siti Rahmawati" />
+            <div class="form-error" id="errResidentName">Nama penghuni wajib diisi.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="residentRoom">Nomor Kamar <span style="color:#B04A4A">*</span></label>
+            <input type="text" id="residentRoom" class="input-control" placeholder="Contoh: 01, 02, A1" />
+            <div class="form-error" id="errResidentRoom">Nomor kamar wajib diisi.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="residentRate">Tarif Sewa per Bulan (Rp) <span style="color:#B04A4A">*</span></label>
+            <input type="number" id="residentRate" class="input-control" min="1" step="1000" value="600000" />
+            <div class="form-hint" id="residentRatePreview">Nominal: Rp 600.000</div>
+            <div class="form-error" id="errResidentRate">Tarif sewa harus berupa angka lebih dari 0.</div>
+          </div>
+
+          <label class="checkbox-row" id="autoCreateBillWrapper">
+            <input type="checkbox" id="autoCreateBill" checked />
+            <span id="autoCreateBillText">Sekaligus buat tagihan untuk periode terpilih</span>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-soft" data-close-modal="residentModal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveResident">Simpan Penghuni</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2: EDIT TAGIHAN & STATUS PEMBAYARAN
+       ========================================================================== -->
+  <div class="modal-backdrop" id="billModal" role="dialog" aria-modal="true" aria-labelledby="billModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="billModalTitle">Kelola Pembayaran Tagihan</h2>
+        <button type="button" class="modal-close" data-close-modal="billModal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="billForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="billId" />
+
+          <div class="bill-info-box" id="billInfoBox">
+            <!-- Diisi dinamis lewat JS -->
+          </div>
+
+          <div class="form-group">
+            <label for="billAmount">Nominal Tagihan (Rp) <span style="color:#B04A4A">*</span></label>
+            <input type="number" id="billAmount" class="input-control" min="1" step="1000" />
+            <div class="form-hint" id="billAmountPreview">Nominal: Rp 600.000</div>
+            <div class="form-error" id="errBillAmount">Nominal harus berupa angka lebih dari 0.</div>
+          </div>
+
+          <div class="form-group">
+            <label>Status Pembayaran</label>
+            <div class="status-toggle-group">
+              <button type="button" class="status-option" id="optBelumLunas" data-status="belum">Belum Lunas</button>
+              <button type="button" class="status-option" id="optLunas" data-status="lunas">Lunas</button>
+            </div>
+          </div>
+
+          <!-- Kolom tanggal bayar hanya muncul saat status = Lunas -->
+          <div class="form-group hidden" id="paymentDateGroup">
+            <label for="billPaymentDate">Tanggal Bayar <span style="color:#B04A4A">*</span></label>
+            <input type="date" id="billPaymentDate" class="input-control" />
+            <div class="form-error" id="errPaymentDate">Pilih tanggal bayar untuk status Lunas.</div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-soft" data-close-modal="billModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 3: KONFIRMASI HAPUS DATA
+       ========================================================================== -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirmModalTitle">Konfirmasi Hapus</h2>
+        <button type="button" class="modal-close" data-close-modal="confirmModal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="font-size: 0.9rem; color: var(--text-main);">Apakah Anda yakin ingin menghapus data ini?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-soft" data-close-modal="confirmModal">Batal</button>
+        <button type="button" class="btn btn-outline-danger" id="btnConfirmAction">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFIKASI -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       KONSTANTA & STATE APLIKASI
+       ========================================================================== */
+    const STORAGE_KEY = "manajemen_kost_zahira_v1";
+    const DEFAULT_RATE = 600000;
+
+    const MONTH_NAMES = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+
+    const MONTH_SHORT = [
+      "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+      "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+    ];
+
+    const now = new Date();
+    const state = {
+      residents: [],
+      bills: [],
+      initialized: false,
+      selectedMonth: now.getMonth(), // 0 - 11
+      selectedYear: now.getFullYear(),
+      filterStatus: "all",           // "all" | "lunas" | "belum"
+      searchBillQuery: "",
+      searchResidentQuery: "",
+      activeTab: "bills",            // "bills" | "residents"
+      editingBillStatus: "belum",
+      pendingConfirmCallback: null
+    };
+
+    /* ==========================================================================
+       UTILITAS FORMAT & VALIDASI
+       ========================================================================== */
+    function generateId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function formatRupiah(amount) {
+      const num = Number(amount) || 0;
+      return "Rp " + num.toLocaleString("id-ID");
+    }
+
+    function formatPeriod(monthIndex, year) {
+      return `${MONTH_NAMES[monthIndex]} ${year}`;
+    }
+
+    /**
+     * Format tanggal YYYY-MM-DD menjadi "05 Des 2026" tanpa masalah pergeseran zona waktu.
+     */
+    function formatDateIndo(dateStr) {
+      if (!dateStr) return "";
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return dateStr;
+      const year = parts[0];
+      const monthIdx = parseInt(parts[1], 10) - 1;
+      const day = parts[2];
+      if (monthIdx < 0 || monthIdx > 11) return dateStr;
+      return `${day} ${MONTH_SHORT[monthIdx]} ${year}`;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        toast.style.transition = "all 0.2s ease";
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    /* ==========================================================================
+       PENYIMPANAN LOCALSTORAGE & DATA CONTOH AWAL
+       ========================================================================== */
+    function saveToStorage() {
+      try {
+        const payload = {
+          initialized: true,
+          residents: state.residents,
+          bills: state.bills
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.error("Gagal menyimpan ke localStorage:", err);
+      }
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.initialized = Boolean(parsed.initialized);
+          state.residents = Array.isArray(parsed.residents) ? parsed.residents : [];
+          state.bills = Array.isArray(parsed.bills) ? parsed.bills : [];
+          return;
+        }
+      } catch (err) {
+        console.error("Gagal membaca localStorage:", err);
+      }
+
+      // Pertama kali aplikasi dibuka: isi 3 penghuni contoh & tagihan bulan ini
+      seedSampleData();
+    }
+
+    function seedSampleData() {
+      const m = state.selectedMonth;
+      const y = state.selectedYear;
+      const todayIso = `${y}-${String(m + 1).padStart(2, "0")}-${String(Math.min(now.getDate(), 28)).padStart(2, "0")}`;
+
+      const sampleResidents = [
+        { id: "sample_res_1", name: "Siti Rahmawati", roomNumber: "01", monthlyRate: 600000, isSample: true },
+        { id: "sample_res_2", name: "Budi Santoso", roomNumber: "02", monthlyRate: 650000, isSample: true },
+        { id: "sample_res_3", name: "Dewi Lestari", roomNumber: "A1", monthlyRate: 600000, isSample: true }
+      ];
+
+      const sampleBills = [
+        {
+          id: "sample_bill_1",
+          residentId: "sample_res_1",
+          month: m,
+          year: y,
+          amount: 600000,
+          status: "lunas",
+          paymentDate: todayIso,
+          isSample: true
+        },
+        {
+          id: "sample_bill_2",
+          residentId: "sample_res_2",
+          month: m,
+          year: y,
+          amount: 650000,
+          status: "belum",
+          paymentDate: "",
+          isSample: true
+        },
+        {
+          id: "sample_bill_3",
+          residentId: "sample_res_3",
+          month: m,
+          year: y,
+          amount: 600000,
+          status: "belum",
+          paymentDate: "",
+          isSample: true
+        }
+      ];
+
+      state.residents = sampleResidents;
+      state.bills = sampleBills;
+      state.initialized = true;
+      saveToStorage();
+    }
+
+    /* ==========================================================================
+       PEMILIH BULAN & TAHUN
+       ========================================================================== */
+    function populatePeriodSelectors() {
+      const monthSelect = document.getElementById("selectMonth");
+      const yearSelect = document.getElementById("selectYear");
+
+      monthSelect.innerHTML = MONTH_NAMES.map(
+        (name, idx) => `<option value="${idx}">${name}</option>`
+      ).join("");
+      monthSelect.value = String(state.selectedMonth);
+
+      // Kumpulkan rentang tahun (3 tahun lalu s.d. 2 tahun depan + tahun dari data yang ada)
+      const currentYear = now.getFullYear();
+      const yearsSet = new Set();
+      for (let y = currentYear - 3; y <= currentYear + 2; y++) {
+        yearsSet.add(y);
+      }
+      state.bills.forEach((b) => yearsSet.add(Number(b.year)));
+      const sortedYears = Array.from(yearsSet).sort((a, b) => a - b);
+
+      yearSelect.innerHTML = sortedYears.map(
+        (y) => `<option value="${y}">${y}</option>`
+      ).join("");
+      yearSelect.value = String(state.selectedYear);
+    }
+
+    /* ==========================================================================
+       LOGIKA BISNIS: TAGIHAN & PENGHUNI
+       ========================================================================== */
+    function getResidentById(id) {
+      return state.residents.find((r) => r.id === id);
+    }
+
+    function getBillsForSelectedPeriod() {
+      return state.bills.filter(
+        (b) => Number(b.month) === Number(state.selectedMonth) && Number(b.year) === Number(state.selectedYear)
+      );
+    }
+
+    function generateBillsForPeriod(month, year) {
+      if (state.residents.length === 0) {
+        showToast("Belum ada data penghuni. Tambahkan penghuni terlebih dahulu.", "info");
+        return;
+      }
+
+      let createdCount = 0;
+      state.residents.forEach((res) => {
+        const exists = state.bills.some(
+          (b) => b.residentId === res.id && Number(b.month) === Number(month) && Number(b.year) === Number(year)
+        );
+        if (!exists) {
+          state.bills.push({
+            id: generateId("bill"),
+            residentId: res.id,
+            month: Number(month),
+            year: Number(year),
+            amount: Number(res.monthlyRate) || DEFAULT_RATE,
+            status: "belum",
+            paymentDate: "",
+            isSample: false
+          });
+          createdCount++;
+        }
+      });
+
+      if (createdCount > 0) {
+        saveToStorage();
+        renderAll();
+        showToast(`${createdCount} tagihan baru dibuat untuk ${formatPeriod(month, year)}.`, "success");
+      } else {
+        showToast(`Semua penghuni sudah memiliki tagihan untuk ${formatPeriod(month, year)}.`, "info");
+      }
+    }
+
+    /* ==========================================================================
+       RENDER RINGKASAN, TABEL TAGIHAN & TABEL PENGHUNI
+       ========================================================================== */
+    function renderSummary() {
+      const periodText = formatPeriod(state.selectedMonth, state.selectedYear);
+      document.getElementById("activePeriodBadge").textContent = `Periode: ${periodText}`;
+      document.getElementById("printPeriodSubtitle").textContent = `Periode: ${periodText}`;
+
+      const periodBills = getBillsForSelectedPeriod();
+      const paidBills = periodBills.filter((b) => b.status === "lunas");
+      const unpaidBills = periodBills.filter((b) => b.status !== "lunas");
+
+      const totalIncome = paidBills.reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
+      const totalArrears = unpaidBills.reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
+
+      document.getElementById("statTotalResidents").textContent = state.residents.length;
+      document.getElementById("statPaidCount").textContent = paidBills.length;
+      document.getElementById("statUnpaidCount").textContent = unpaidBills.length;
+      document.getElementById("statTotalIncome").textContent = formatRupiah(totalIncome);
+      document.getElementById("statTotalArrears").textContent = formatRupiah(totalArrears);
+
+      document.getElementById("tabBillsCount").textContent = periodBills.length;
+      document.getElementById("tabResidentsCount").textContent = state.residents.length;
+    }
+
+    function renderSampleBanner() {
+      const hasSample =
+        state.residents.some((r) => r.isSample) || state.bills.some((b) => b.isSample);
+      document.getElementById("sampleBanner").classList.toggle("hidden", !hasSample);
+    }
+
+    function getFilteredBills() {
+      const periodBills = getBillsForSelectedPeriod();
+      const query = state.searchBillQuery.trim().toLowerCase();
+
+      return periodBills
+        .map((bill) => ({
+          bill,
+          resident: getResidentById(bill.residentId)
+        }))
+        .filter((item) => Boolean(item.resident))
+        .filter(({ bill, resident }) => {
+          if (state.filterStatus !== "all" && bill.status !== state.filterStatus) {
+            return false;
+          }
+          if (query) {
+            const matchName = resident.name.toLowerCase().includes(query);
+            const matchRoom = resident.roomNumber.toLowerCase().includes(query);
+            return matchName || matchRoom;
+          }
+          return true;
+        })
+        .sort((a, b) => a.resident.roomNumber.localeCompare(b.resident.roomNumber, "id", { numeric: true }));
+    }
+
+    function renderBillsTable() {
+      const tbody = document.getElementById("billsTableBody");
+      const periodBills = getBillsForSelectedPeriod();
+      const filtered = getFilteredBills();
+      const periodText = formatPeriod(state.selectedMonth, state.selectedYear);
+
+      if (periodBills.length === 0) {
+        tbody.innerHTML = `
+          <tr class="empty-state-row">
+            <td colspan="8">
+              <div class="empty-state">
+                <div class="empty-state-icon">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                    <path d="M8 2v4M16 2v4M3 10h18"></path>
+                  </svg>
+                </div>
+                <h3>Belum ada tagihan di periode ${escapeHtml(periodText)}</h3>
+                <p>Klik tombol <strong>Buat Tagihan Bulan Ini</strong> untuk membuat tagihan otomatis bagi semua penghuni.</p>
+                <button type="button" class="btn btn-primary btn-sm" onclick="generateBillsForPeriod(state.selectedMonth, state.selectedYear)">
+                  Buat Tagihan Bulan Ini
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr class="empty-state-row">
+            <td colspan="8">
+              <div class="empty-state">
+                <h3>Data tidak ditemukan</h3>
+                <p>Tidak ada tagihan yang cocok dengan pencarian atau filter status yang dipilih.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map(({ bill, resident }, idx) => {
+          const isPaid = bill.status === "lunas";
+          const statusLabel = isPaid ? "Lunas" : "Belum Lunas";
+          const statusClass = isPaid ? "lunas" : "belum";
+          // Sesuai ketentuan: jika Belum Lunas, kolom tanggal bayar kosong (tidak diisi apa-apa)
+          const dateDisplay = isPaid && bill.paymentDate ? escapeHtml(formatDateIndo(bill.paymentDate)) : "";
+
+          return `
+            <tr>
+              <td data-label="No">${idx + 1}</td>
+              <td data-label="Nama"><strong>${escapeHtml(resident.name)}</strong></td>
+              <td data-label="No. Kamar"><span class="room-badge">${escapeHtml(resident.roomNumber)}</span></td>
+              <td data-label="Periode">${escapeHtml(periodText)}</td>
+              <td data-label="Nominal" class="amount-text">${formatRupiah(bill.amount)}</td>
+              <td data-label="Status">
+                <button type="button" class="status-badge ${statusClass}" onclick="openBillModal('${bill.id}')" title="Klik untuk ubah status & tanggal bayar">
+                  ${statusLabel}
+                </button>
+              </td>
+              <td data-label="Tanggal Bayar">${dateDisplay}</td>
+              <td data-label="Aksi" class="col-actions">
+                <div class="action-group">
+                  <button type="button" class="btn btn-soft btn-sm" onclick="openBillModal('${bill.id}')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 20h9"></path>
+                      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                    </svg>
+                    ${isPaid ? "Edit" : "Bayar"}
+                  </button>
+                  <button type="button" class="btn btn-outline-danger btn-sm btn-icon" onclick="confirmDeleteBill('${bill.id}')" title="Hapus tagihan">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderResidentsTable() {
+      const tbody = document.getElementById("residentsTableBody");
+      const query = state.searchResidentQuery.trim().toLowerCase();
+
+      const filtered = state.residents
+        .filter((res) => {
+          if (!query) return true;
+          return (
+            res.name.toLowerCase().includes(query) ||
+            res.roomNumber.toLowerCase().includes(query)
+          );
+        })
+        .sort((a, b) => a.roomNumber.localeCompare(b.roomNumber, "id", { numeric: true }));
+
+      if (state.residents.length === 0) {
+        tbody.innerHTML = `
+          <tr class="empty-state-row">
+            <td colspan="5">
+              <div class="empty-state">
+                <h3>Belum ada data penghuni</h3>
+                <p>Klik tombol <strong>Tambah Penghuni</strong> untuk mulai mencatat penghuni dan kamar kost.</p>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openResidentModal()">
+                  Tambah Penghuni
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr class="empty-state-row">
+            <td colspan="5">
+              <div class="empty-state">
+                <h3>Penghuni tidak ditemukan</h3>
+                <p>Coba kata kunci nama atau nomor kamar yang lain.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((res, idx) => `
+          <tr>
+            <td data-label="No">${idx + 1}</td>
+            <td data-label="Nama Penghuni"><strong>${escapeHtml(res.name)}</strong></td>
+            <td data-label="No. Kamar"><span class="room-badge">${escapeHtml(res.roomNumber)}</span></td>
+            <td data-label="Tarif Sewa / Bulan" class="amount-text">${formatRupiah(res.monthlyRate)}</td>
+            <td data-label="Aksi" class="col-actions">
+              <div class="action-group">
+                <button type="button" class="btn btn-soft btn-sm" onclick="openResidentModal('${res.id}')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                  </svg>
+                  Edit
+                </button>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="confirmDeleteResident('${res.id}')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  </svg>
+                  Hapus
+                </button>
+              </div>
+            </td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    function renderAll() {
+      renderSampleBanner();
+      renderSummary();
+      renderBillsTable();
+      renderResidentsTable();
+    }
+
+    /* ==========================================================================
+       PENGATURAN MODAL & VALIDASI FORM
+       ========================================================================== */
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.add("open");
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove("open");
+    }
+
+    function clearFormErrors(fieldIds) {
+      fieldIds.forEach(({ input, error }) => {
+        document.getElementById(input).classList.remove("input-invalid");
+        document.getElementById(error).classList.remove("visible");
+      });
+    }
+
+    function showFieldError(inputId, errorId, message) {
+      const inputEl = document.getElementById(inputId);
+      const errEl = document.getElementById(errorId);
+      inputEl.classList.add("input-invalid");
+      if (message) errEl.textContent = message;
+      errEl.classList.add("visible");
+    }
+
+    function openResidentModal(residentId = null) {
+      clearFormErrors([
+        { input: "residentName", error: "errResidentName" },
+        { input: "residentRoom", error: "errResidentRoom" },
+        { input: "residentRate", error: "errResidentRate" }
+      ]);
+
+      const titleEl = document.getElementById("residentModalTitle");
+      const autoBillWrapper = document.getElementById("autoCreateBillWrapper");
+      const autoBillText = document.getElementById("autoCreateBillText");
+      autoBillText.textContent = `Sekaligus buat tagihan periode ${formatPeriod(state.selectedMonth, state.selectedYear)}`;
+
+      if (residentId) {
+        const res = getResidentById(residentId);
+        if (!res) return;
+        titleEl.textContent = "Edit Data Penghuni";
+        document.getElementById("residentId").value = res.id;
+        document.getElementById("residentName").value = res.name;
+        document.getElementById("residentRoom").value = res.roomNumber;
+        document.getElementById("residentRate").value = res.monthlyRate;
+        document.getElementById("residentRatePreview").textContent = `Nominal: ${formatRupiah(res.monthlyRate)}`;
+        autoBillWrapper.classList.add("hidden");
+      } else {
+        titleEl.textContent = "Tambah Penghuni";
+        document.getElementById("residentId").value = "";
+        document.getElementById("residentName").value = "";
+        document.getElementById("residentRoom").value = "";
+        document.getElementById("residentRate").value = DEFAULT_RATE;
+        document.getElementById("residentRatePreview").textContent = `Nominal: ${formatRupiah(DEFAULT_RATE)}`;
+        document.getElementById("autoCreateBill").checked = true;
+        autoBillWrapper.classList.remove("hidden");
+      }
+
+      openModal("residentModal");
+      setTimeout(() => document.getElementById("residentName").focus(), 60);
+    }
+
+    function handleResidentSubmit(event) {
+      event.preventDefault();
+      clearFormErrors([
+        { input: "residentName", error: "errResidentName" },
+        { input: "residentRoom", error: "errResidentRoom" },
+        { input: "residentRate", error: "errResidentRate" }
+      ]);
+
+      const id = document.getElementById("residentId").value.trim();
+      const name = document.getElementById("residentName").value.trim();
+      const roomNumber = document.getElementById("residentRoom").value.trim();
+      const rateRaw = document.getElementById("residentRate").value.trim();
+      const rateNum = Number(rateRaw);
+
+      let valid = true;
+      if (!name) {
+        showFieldError("residentName", "errResidentName", "Nama penghuni wajib diisi.");
+        valid = false;
+      }
+      if (!roomNumber) {
+        showFieldError("residentRoom", "errResidentRoom", "Nomor kamar wajib diisi.");
+        valid = false;
+      }
+      if (!rateRaw || Number.isNaN(rateNum) || rateNum <= 0) {
+        showFieldError("residentRate", "errResidentRate", "Tarif sewa harus berupa angka lebih dari 0.");
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      if (id) {
+        const idx = state.residents.findIndex((r) => r.id === id);
+        if (idx !== -1) {
+          state.residents[idx] = {
+            ...state.residents[idx],
+            name,
+            roomNumber,
+            monthlyRate: rateNum
+          };
+          showToast(`Data penghuni "${name}" berhasil diperbarui.`, "success");
+        }
+      } else {
+        const newResident = {
+          id: generateId("res"),
+          name,
+          roomNumber,
+          monthlyRate: rateNum,
+          isSample: false
+        };
+        state.residents.push(newResident);
+
+        if (document.getElementById("autoCreateBill").checked) {
+          state.bills.push({
+            id: generateId("bill"),
+            residentId: newResident.id,
+            month: Number(state.selectedMonth),
+            year: Number(state.selectedYear),
+            amount: rateNum,
+            status: "belum",
+            paymentDate: "",
+            isSample: false
+          });
+        }
+        showToast(`Penghuni "${name}" (Kamar ${roomNumber}) ditambahkan.`, "success");
+      }
+
+      saveToStorage();
+      renderAll();
+      closeModal("residentModal");
+    }
+
+    function setBillModalStatus(status) {
+      state.editingBillStatus = status;
+      const optBelum = document.getElementById("optBelumLunas");
+      const optLunas = document.getElementById("optLunas");
+      const dateGroup = document.getElementById("paymentDateGroup");
+      const dateInput = document.getElementById("billPaymentDate");
+
+      optBelum.classList.remove("selected-belum");
+      optLunas.classList.remove("selected-lunas");
+
+      if (status === "lunas") {
+        optLunas.classList.add("selected-lunas");
+        dateGroup.classList.remove("hidden");
+      } else {
+        optBelum.classList.add("selected-belum");
+        dateGroup.classList.add("hidden");
+        // Saat diubah kembali ke Belum Lunas, tanggal bayar otomatis dikosongkan
+        dateInput.value = "";
+        document.getElementById("billPaymentDate").classList.remove("input-invalid");
+        document.getElementById("errPaymentDate").classList.remove("visible");
+      }
+    }
+
+    function openBillModal(billId) {
+      clearFormErrors([
+        { input: "billAmount", error: "errBillAmount" },
+        { input: "billPaymentDate", error: "errPaymentDate" }
+      ]);
+
+      const bill = state.bills.find((b) => b.id === billId);
+      if (!bill) return;
+      const resident = getResidentById(bill.residentId);
+      if (!resident) return;
+
+      document.getElementById("billId").value = bill.id;
+      document.getElementById("billInfoBox").innerHTML = `
+        <div><strong>Penghuni:</strong> ${escapeHtml(resident.name)} (Kamar ${escapeHtml(resident.roomNumber)})</div>
+        <div><strong>Periode Tagihan:</strong> ${escapeHtml(formatPeriod(bill.month, bill.year))}</div>
+      `;
+
+      document.getElementById("billAmount").value = bill.amount;
+      document.getElementById("billAmountPreview").textContent = `Nominal: ${formatRupiah(bill.amount)}`;
+      document.getElementById("billPaymentDate").value = bill.status === "lunas" ? (bill.paymentDate || "") : "";
+
+      setBillModalStatus(bill.status === "lunas" ? "lunas" : "belum");
+      openModal("billModal");
+    }
+
+    function handleBillSubmit(event) {
+      event.preventDefault();
+      clearFormErrors([
+        { input: "billAmount", error: "errBillAmount" },
+        { input: "billPaymentDate", error: "errPaymentDate" }
+      ]);
+
+      const billId = document.getElementById("billId").value;
+      const amountRaw = document.getElementById("billAmount").value.trim();
+      const amountNum = Number(amountRaw);
+      const status = state.editingBillStatus;
+      const paymentDate = status === "lunas" ? document.getElementById("billPaymentDate").value : "";
+
+      let valid = true;
+      if (!amountRaw || Number.isNaN(amountNum) || amountNum <= 0) {
+        showFieldError("billAmount", "errBillAmount", "Nominal harus berupa angka lebih dari 0.");
+        valid = false;
+      }
+      if (status === "lunas" && !paymentDate) {
+        showFieldError("billPaymentDate", "errPaymentDate", "Tanggal bayar wajib diisi untuk status Lunas.");
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      const idx = state.bills.findIndex((b) => b.id === billId);
+      if (idx !== -1) {
+        state.bills[idx] = {
+          ...state.bills[idx],
+          amount: amountNum,
+          status,
+          paymentDate: status === "lunas" ? paymentDate : ""
+        };
+        saveToStorage();
+        renderAll();
+        showToast("Status pembayaran tagihan berhasil disimpan.", "success");
+      }
+
+      closeModal("billModal");
+    }
+
+    /* ==========================================================================
+       KONFIRMASI HAPUS DATA
+       ========================================================================== */
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      state.pendingConfirmCallback = onConfirm;
+      openModal("confirmModal");
+    }
+
+    function confirmDeleteResident(residentId) {
+      const res = getResidentById(residentId);
+      if (!res) return;
+
+      openConfirmModal(
+        "Hapus Penghuni",
+        `Yakin ingin menghapus "${res.name}" (Kamar ${res.roomNumber})? Seluruh riwayat tagihan penghuni ini juga akan ikut terhapus.`,
+        () => {
+          state.residents = state.residents.filter((r) => r.id !== residentId);
+          state.bills = state.bills.filter((b) => b.residentId !== residentId);
+          saveToStorage();
+          renderAll();
+          showToast(`Penghuni "${res.name}" telah dihapus.`, "info");
+        }
+      );
+    }
+
+    function confirmDeleteBill(billId) {
+      const bill = state.bills.find((b) => b.id === billId);
+      if (!bill) return;
+      const res = getResidentById(bill.residentId);
+      const label = res ? `${res.name} (${formatPeriod(bill.month, bill.year)})` : "tagihan ini";
+
+      openConfirmModal(
+        "Hapus Tagihan",
+        `Yakin ingin menghapus tagihan ${label}?`,
+        () => {
+          state.bills = state.bills.filter((b) => b.id !== billId);
+          saveToStorage();
+          renderAll();
+          showToast("Tagihan berhasil dihapus.", "info");
+        }
+      );
+    }
+
+    function confirmClearSampleData() {
+      openConfirmModal(
+        "Hapus Semua Data Contoh",
+        "Semua penghuni dan tagihan contoh akan dihapus. Data yang Anda tambahkan sendiri tidak akan terhapus.",
+        () => {
+          state.residents = state.residents.filter((r) => !r.isSample);
+          state.bills = state.bills.filter((b) => !b.isSample);
+          saveToStorage();
+          renderAll();
+          showToast("Semua data contoh berhasil dihapus.", "success");
+        }
+      );
+    }
+
+    /* ==========================================================================
+       EKSPOR CSV & CETAK LAPORAN
+       ========================================================================== */
+    function exportBillsToCsv() {
+      const rows = getFilteredBills();
+      if (rows.length === 0) {
+        showToast("Tidak ada data tagihan pada periode ini untuk diekspor.", "info");
+        return;
+      }
+
+      const periodText = formatPeriod(state.selectedMonth, state.selectedYear);
+      const headers = ["No", "Nama", "No. Kamar", "Periode", "Nominal", "Status", "Tanggal Bayar"];
+
+      const csvLines = [headers.join(",")];
+      rows.forEach(({ bill, resident }, idx) => {
+        const isPaid = bill.status === "lunas";
+        const cols = [
+          idx + 1,
+          `"${String(resident.name).replace(/"/g, '""')}"`,
+          `"${String(resident.roomNumber).replace(/"/g, '""')}"`,
+          `"${periodText}"`,
+          Number(bill.amount) || 0,
+          isPaid ? "Lunas" : "Belum Lunas",
+          isPaid && bill.paymentDate ? `"${formatDateIndo(bill.paymentDate)}"` : '""'
+        ];
+        csvLines.push(cols.join(","));
+      });
+
+      // Tambahkan UTF-8 BOM agar karakter terbaca rapi di Microsoft Excel
+      const blob = new Blob(["\uFEFF" + csvLines.join("\r\n")], {
+        type: "text/csv;charset=utf-8;"
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const slugPeriod = `${MONTH_NAMES[state.selectedMonth].toLowerCase()}-${state.selectedYear}`;
+      link.href = url;
+      link.download = `laporan-kost-${slugPeriod}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast("File CSV berhasil diunduh.", "success");
+    }
+
+    function printReport() {
+      // Pastikan tab tagihan aktif saat mencetak laporan
+      if (state.activeTab !== "bills") {
+        switchTab("bills");
+      }
+      window.print();
+    }
+
+    /* ==========================================================================
+       NAVIGASI TAB & EVENT LISTENERS
+       ========================================================================== */
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      const isBills = tabName === "bills";
+
+      document.getElementById("tabBills").classList.toggle("active", isBills);
+      document.getElementById("tabBills").setAttribute("aria-selected", String(isBills));
+      document.getElementById("tabResidents").classList.toggle("active", !isBills);
+      document.getElementById("tabResidents").setAttribute("aria-selected", String(!isBills));
+
+      document.getElementById("panelBills").classList.toggle("hidden", !isBills);
+      document.getElementById("panelResidents").classList.toggle("hidden", isBills);
+    }
+
+    function setupEventListeners() {
+      // Tab switcher
+      document.getElementById("tabBills").addEventListener("click", () => switchTab("bills"));
+      document.getElementById("tabResidents").addEventListener("click", () => switchTab("residents"));
+
+      // Tombol tambah penghuni
+      document.getElementById("btnAddResidentHeader").addEventListener("click", () => openResidentModal());
+      document.getElementById("btnAddResidentPanel").addEventListener("click", () => openResidentModal());
+
+      // Tombol buat tagihan bulan ini
+      const handleGen = () => generateBillsForPeriod(state.selectedMonth, state.selectedYear);
+      document.getElementById("btnGenerateBillsHeader").addEventListener("click", handleGen);
+      document.getElementById("btnGenerateBillsToolbar").addEventListener("click", handleGen);
+
+      // Pemilih bulan & tahun
+      document.getElementById("selectMonth").addEventListener("change", (e) => {
+        state.selectedMonth = Number(e.target.value);
+        renderAll();
+      });
+      document.getElementById("selectYear").addEventListener("change", (e) => {
+        state.selectedYear = Number(e.target.value);
+        renderAll();
+      });
+
+      // Filter status pill
+      document.querySelectorAll(".filter-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-pill").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.filterStatus = btn.dataset.filter;
+          renderBillsTable();
+        });
+      });
+
+      // Pencarian live
+      document.getElementById("searchBills").addEventListener("input", (e) => {
+        state.searchBillQuery = e.target.value;
+        renderBillsTable();
+      });
+      document.getElementById("searchResidents").addEventListener("input", (e) => {
+        state.searchResidentQuery = e.target.value;
+        renderResidentsTable();
+      });
+
+      // Preview nominal Rupiah saat mengetik
+      document.getElementById("residentRate").addEventListener("input", (e) => {
+        document.getElementById("residentRatePreview").textContent =
+          `Nominal: ${formatRupiah(Number(e.target.value) || 0)}`;
+      });
+      document.getElementById("billAmount").addEventListener("input", (e) => {
+        document.getElementById("billAmountPreview").textContent =
+          `Nominal: ${formatRupiah(Number(e.target.value) || 0)}`;
+      });
+
+      // Toggle status pembayaran pada modal tagihan
+      document.getElementById("optBelumLunas").addEventListener("click", () => setBillModalStatus("belum"));
+      document.getElementById("optLunas").addEventListener("click", () => setBillModalStatus("lunas"));
+
+      // Submit forms
+      document.getElementById("residentForm").addEventListener("submit", handleResidentSubmit);
+      document.getElementById("billForm").addEventListener("submit", handleBillSubmit);
+
+      // Konfirmasi hapus
+      document.getElementById("btnConfirmAction").addEventListener("click", () => {
+        if (typeof state.pendingConfirmCallback === "function") {
+          state.pendingConfirmCallback();
+          state.pendingConfirmCallback = null;
+        }
+        closeModal("confirmModal");
+      });
+
+      // Hapus data contoh
+      document.getElementById("btnClearSamples").addEventListener("click", confirmClearSampleData);
+
+      // Ekspor CSV & Cetak
+      document.getElementById("btnExportCsv").addEventListener("click", exportBillsToCsv);
+      document.getElementById("btnPrintReport").addEventListener("click", printReport);
+
+      // Tutup modal lewat tombol close atau klik backdrop
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+      });
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) closeModal(backdrop.id);
+        });
+      });
+
+      // Tutup modal dengan tombol Escape
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.querySelectorAll(".modal-backdrop.open").forEach((m) => closeModal(m.id));
+        }
+      });
+    }
+
+    /* ==========================================================================
+       INISIALISASI APLIKASI
+       ========================================================================== */
+    function initApp() {
+      loadFromStorage();
+      populatePeriodSelectors();
+      setupEventListeners();
+      renderAll();
+    }
+
+    document.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
